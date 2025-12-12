@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Download TikTok API ZIP</title>
+</head>
+<body>
+<h1>Download TikTok API Template</h1>
+<p>Tekan butang di bawah untuk download ZIP siap untuk import ke GitHub.</p>
+<button id="downloadBtn">Download ZIP</button>
+
+<script>
+document.getElementById('downloadBtn').addEventListener('click', function() {
+    // Fail tiktok.js
+    const tiktokJsContent = `
+export default async function handler(req, res) {
+  const { url, count } = req.query;
+
+  if (!url || !count) {
+    return res.status(400).json({
+      error: "Sila bagi 'url' dan 'count'. Contoh: /api/tiktok?url=LINK&count=5"
+    });
+  }
+
+  let success = 0;
+
+  for (let i = 0; i < Number(count); i++) {
+    try {
+      await fetch(url);
+      success++;
+    } catch (err) {
+      console.log(err);
+    }
+  }
+
+  return res.status(200).json({
+    message: "Selesai",
+    url,
+    total_clone: count,
+    berjaya: success
+  });
+}
+`;
+
+    // Gunakan JSZip untuk buat ZIP
+    const script = document.createElement('script');
+    script.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.0/jszip.min.js";
+    script.onload = () => {
+        const zip = new JSZip();
+        zip.folder("tiktok-api").folder("api").file("tiktok.js", tiktokJsContent.trim());
+        zip.generateAsync({type:"blob"}).then(function(content) {
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(content);
+            link.download = "tiktok-api.zip";
+            link.click();
+        });
+    };
+    document.body.appendChild(script);
+});
+</script>
+</body>
+</html>
